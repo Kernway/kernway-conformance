@@ -27,6 +27,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from compare import first_difference
+from check_delivery import check_sources
 
 
 ROOT = Path(__file__).resolve().parent
@@ -136,8 +137,12 @@ def validate_delivery(delivery: Path, expected_variant: str) -> dict:
     if manifest.get("variant") != expected_variant:
         raise SystemExit(f"delivery variant is {manifest.get('variant')!r}; {expected_variant!r} is required")
     expected_fault = expected_variant == "fault-injection"
+    if manifest.get("test_only") is not expected_fault:
+        raise SystemExit("test_only marker is inconsistent with delivery variant")
     if manifest.get("fault_injection") is not expected_fault:
         raise SystemExit("delivery fault-injection marker is inconsistent with its variant")
+    if not expected_fault and manifest.get("fault_hooks_defined") != []:
+        raise SystemExit("production delivery must have no test hooks")
     build_id = manifest.get("build_id")
     if not isinstance(build_id, str) or len(build_id) != 64:
         raise SystemExit("delivery manifest has no valid build_id")
@@ -162,6 +167,27 @@ def validate_delivery(delivery: Path, expected_variant: str) -> dict:
             raise SystemExit(f"delivered artifact is missing: {relative}")
         if target.stat().st_size != entry.get("size") or sha256_file(target) != entry.get("sha256"):
             raise SystemExit(f"delivered artifact does not match its manifest: {relative}")
+    # Verify the full delivery, including files used by downstream compilers.
+    required = {
+        "host/include/kernway.h", "host/include/kernway_isolated.h", "host/lib/libkernway.a",
+        "host/examples/diagnose.exe", "host/examples/replace.exe",
+        "plugin/include/kernway.h", "plugin/include/kernway_worker.h", "plugin/lib/kernway_worker_agent.o",
+        "host/delivery.json", "plugin/delivery.json", "host/LICENSE", "plugin/LICENSE",
+        "host/LINKING.md", "plugin/LINKING.md",
+    }
+    present = {p.relative_to(delivery).as_posix() for p in delivery.rglob("*") if p.is_file()}
+    if not required <= seen or present != seen | {"manifest.json"}:
+        raise SystemExit("incomplete or unexpected delivery inventory: " +
+                    str(sorted((required - seen) | (present ^ (seen | {"manifest.json"})))))
+    if manifest.get("deliveries") != {"host": "host/delivery.json", "plugin": "plugin/delivery.json"}:
+        raise SystemExit("incorrect host/plugin metadata paths")
+    entries = sorted((entry for entry in artifacts if entry["path"] not in manifest["deliveries"].values()),
+                     key=lambda entry: Path(entry["path"]))
+    identity = {key: manifest.get(key) for key in ("schema", "variant", "platform", "api_versions")}
+    identity["artifacts"] = entries
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if digest != manifest.get("build_id"):
+        raise SystemExit("delivery build_id does not match the delivered files")
     for kind in ("host", "plugin"):
         relative = manifest.get("deliveries", {}).get(kind)
         if not isinstance(relative, str) or relative not in seen:
@@ -172,8 +198,6 @@ def validate_delivery(delivery: Path, expected_variant: str) -> dict:
             raise SystemExit(f"{kind} delivery metadata is inconsistent with the build manifest")
         if expected_variant == "production" and meta.get("test_only"):
             raise SystemExit(f"{kind} production delivery is marked test-only")
-    if not seen.issuperset({"host/delivery.json", "plugin/delivery.json"}):
-        raise SystemExit("delivery manifest lacks required delivery metadata files")
     return manifest
 
 
@@ -199,6 +223,8 @@ def main() -> int:
         if scenarios is None:
             return 1
         inventories.append(scenarios)
+    if not check_sources(ROOT):
+        return 1
 
     cc = find_tool(args.cc, "CC", "gcc", [Path("C:/msys64/mingw64/bin/gcc.exe")])
     cxx = find_tool(args.cxx, "CXX", "g++", [Path("C:/msys64/mingw64/bin/g++.exe")])

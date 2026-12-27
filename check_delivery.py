@@ -12,7 +12,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-LOCAL = {".git", ".tmp", "__pycache__"}
+LOCAL = {".git", ".agent", ".tmp", ".to_delete", "__pycache__"}
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)\n]+)\)")
 PIN = re.compile(r"^([0-9a-fA-F]{64})  (.+)$")
 FROZEN_COUNT = 44

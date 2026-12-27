@@ -5,7 +5,7 @@ the frozen scenario inputs and handwritten expectations, the C11 and C++20
 public-interface consumers, the first-difference comparator, the contract
 runner and the six inventory negatives. It never contains, builds or includes
 framework source. Its only framework input is an explicit production delivery
-directory built by the `kernway` repository.
+directory built by the [Kernway framework](https://github.com/Kernway/kernway).
 
 The verified target is Windows x86_64 with Python 3.10 or newer, MinGW-w64
 GCC/G++ and GNU `ar`. Tests are C11; the cross-language header consumer uses
@@ -80,10 +80,13 @@ header or test hook is in any consumer compile path.
 Inventory validation runs before delivery validation or compilation. Expected
 output files and scenario inputs are read-only test inputs.
 
+The runner checks all 44 frozen hashes before looking up the delivery or compiling.
+It verifies the complete artifact list and recomputes the build identity.
+
 ## Inventory negatives
 
 `run_inventory_negatives.py` copies this repository to disposable directories
-under `.tmp/inventory-negatives` and changes only the copy: it omits one
+in a fresh system temporary directory and changes only the copy: it omits one
 expected trace, adds an orphan expected trace, or removes a scenario directory
 for both the R2 and R3 layouts. Every case invokes `run.py` with an explicit but
 deliberately unused `--delivery`. Each must exit 1 with the inventory category

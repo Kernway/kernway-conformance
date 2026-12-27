@@ -2,7 +2,7 @@
 """R4.10 E: six inventory negatives must fail before building anything.
 
 Each case runs in a disposable copy of this repository under
-.tmp/inventory-negatives. The source tree is never modified.  The runner is
+a temporary directory. The source tree is never modified.  The runner is
 invoked with a deliberately unused delivery; inventory validation must reject
 each broken copy before consulting the delivery or creating a consumer build
 directory.
@@ -14,11 +14,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
-BASE = ROOT / ".tmp" / "inventory-negatives"
-IGNORE = shutil.ignore_patterns(".git", ".tmp", "__pycache__", "*.pyc")
+IGNORE = shutil.ignore_patterns(".git", ".agent", ".tmp", ".to_delete", "__pycache__", "*.pyc")
 
 
 def main() -> int:
@@ -27,9 +27,11 @@ def main() -> int:
     if sys.platform != "win32":
         print("R4 inventory negatives target Windows path/scenario layouts", file=sys.stderr)
         return 2
-    if BASE.exists():
-        shutil.rmtree(BASE)
-    BASE.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix="kernway-inventory-") as path:
+        return check_cases(Path(path))
+
+
+def check_cases(base: Path) -> int:
     cases = [
         ("r2-missing-expected", "expected/01-delayed.out", "delete",
          "expected traces missing: 01-delayed"),
@@ -45,9 +47,9 @@ def main() -> int:
          "scenario directory is missing:"),
     ]
     failures = 0
-    print(f"R4.10 inventory negatives under {BASE}")
+    print(f"R4.10 inventory negatives under {base}")
     for name, relative, operation, expected in cases:
-        workspace = BASE / name
+        workspace = base / name
         shutil.copytree(ROOT, workspace, ignore=IGNORE)
         target = workspace / relative
         if operation == "delete":
