@@ -1,0 +1,45 @@
+runtime inst: created
+policy allow: ok
+install a: accepted state=active
+install b: accepted state=active
+install c: rejected reason=identity-exhausted
+state c: unknown
+identity a: instance=18446744073709551614 activation=1
+identity b: instance=18446744073709551615 activation=2
+acquire ra: ok
+call ra: ok out=AB len=2 guard=ok
+calls a 1 1: 1
+clear: ok
+identity a: unknown
+install c: rejected reason=identity-exhausted
+destroy inst: ok
+runtime act: created
+policy allow: ok
+install a: accepted state=active
+identity a: instance=1 activation=18446744073709551615
+acquire ra: ok
+call ra: ok out=AB len=2 guard=ok
+calls a 1 1: 1
+install b: accepted state=failed reason=identity-exhausted service=none
+identity b: instance=2 activation=none
+state b: failed reason=identity-exhausted service=none
+failure b: reason=identity-exhausted service=none
+acquire rb: rejected reason=not-found
+calls b 2 1: 0
+call ra: ok out=CD len=2 guard=ok
+calls a 1 1: 2
+remove b: removed
+destroy act: ok
+runtime hand: created
+policy allow: ok
+install a: accepted state=active
+identity a: instance=1 activation=1
+acquire r1: ok
+acquire r2: rejected reason=identity-exhausted
+call r1: ok out=AB len=2 guard=ok
+calls a 1 1: 1
+release r1: ok
+acquire r3: rejected reason=identity-exhausted
+call r1: stale-reference guard=ok
+calls a 1 1: 1
+destroy hand: ok

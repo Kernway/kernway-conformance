@@ -1,0 +1,33 @@
+runtime main: created
+policy allow: ok
+install alpha: accepted state=active
+install beta: accepted state=active
+acquire ra: ok
+acquire ra2: ok
+acquire rb: ok
+call ra: ok out=ABC len=3 guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 0
+calls beta 2 1: 0
+call ra: binding-mismatch guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 0
+calls beta 2 1: 0
+call ra: binding-mismatch guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 0
+calls beta 2 1: 0
+call rb: binding-mismatch guard=ok
+call rb: binding-mismatch guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 0
+calls beta 2 1: 0
+call ra2: ok out=abc len=3 guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 1
+calls beta 2 1: 0
+call rb: ok out=ABC len=3 guard=ok
+calls alpha 1 1: 1
+calls alpha 1 2: 1
+calls beta 2 1: 1
+destroy main: ok

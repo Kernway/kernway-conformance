@@ -1,0 +1,58 @@
+# T10: empty input, bounded output, insufficient capacity, target failure and
+# staged-buffer release. Output bytes beyond the reported length stay
+# untouched (guard=ok is checked by the host). Fetching or retrying output
+# never reruns the target and its side effects; a fresh call after release is
+# a new invocation. Each reference is bound to one operation.
+define svc requires=- promises=1 actions=provide(1,10);operation(1,1,upper);operation(1,2,echo);operation(1,3,fail);operation(1,4,empty)
+
+runtime main
+policy allow
+install svc svc
+acquire r1 3 svc 1 1
+acquire r2 3 svc 1 2
+acquire r3 3 svc 1 3
+acquire r4 3 svc 1 4
+# Empty input with zero capacity is valid and invokes the target once.
+call r1 3 1 1 in=- cap=0
+calls svc 1 1
+# Exact output and untouched bytes after it.
+call r2 3 1 2 in=abc cap=8
+calls svc 1 2
+# Insufficient capacity still runs the target exactly once and stages output.
+call r1 3 1 1 in=hello cap=2
+calls svc 1 1
+# A new call while output is staged is rejected without invoking the target.
+call r1 3 1 1 in=hello cap=8
+calls svc 1 1
+# Copy retries never invoke the target; wrong caller is rejected.
+output r1 3 cap=2
+output r1 4 cap=8
+output r1 3 cap=8
+calls svc 1 1
+output r1 3 cap=8
+calls svc 1 1
+# Releasing staged output is required before the reference can call again.
+output-release r1 3
+output-release r1 3
+calls svc 1 1
+call r1 3 1 1 in=again cap=8
+calls svc 1 1
+# Staged output can also be discarded and freed by output-release.
+call r1 3 1 1 in=pending cap=1
+calls svc 1 1
+output-release r1 3
+calls svc 1 1
+# Target failure discards partial output, reports its own diagnosis, and
+# leaves the reference usable without pending output.
+call r3 3 1 3 in=abc cap=8
+calls svc 1 3
+output r3 3 cap=8
+calls svc 1 1
+call r4 3 1 4 in=anything cap=0
+calls svc 1 4
+call r2 3 1 2 in=- cap=4
+calls svc 1 2
+# Leave one staged result pending; destroy must reclaim it with no leak.
+call r1 3 1 1 in=tail cap=1
+calls svc 1 1
+destroy

@@ -1,0 +1,22 @@
+runtime main: created
+install one: accepted state=active
+install two: accepted state=failed reason=duplicate-service service=1 cleanups=[two:20]
+state two: failed reason=duplicate-service service=1
+value 1: 10
+provider 1: one
+install one: rejected reason=duplicate-id
+state one: active
+runtime other: created
+state one: unknown
+value 1: none
+provider 1: none
+install observer: accepted state=pending missing=[1]
+install three: accepted state=active
+value 2: 10
+provider 2: observer
+select main: ok
+value 2: none
+provider 1: one
+destroy main: ok cleanups=[one:10]
+select other: ok
+destroy other: ok cleanups=[observer:30,three:10]

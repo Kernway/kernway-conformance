@@ -1,0 +1,60 @@
+# T09: checked identity counters are driven to exhaustion. They never wrap to
+# reuse an old identity, failures leave no half-created instance or handle,
+# and existing unrelated instances and references remain usable.
+define a requires=- promises=1 actions=provide(1,1);operation(1,1,upper)
+define b requires=- promises=2 actions=provide(2,2);operation(2,1,upper)
+define c requires=- promises=3 actions=provide(3,3);operation(3,1,upper)
+
+# Instance identity: UINT64_MAX-1, UINT64_MAX, then exhausted. Clear does not
+# reset the counter and does not revive or recycle identities.
+runtime inst counters=18446744073709551614,1,1
+policy allow
+install a a
+install b b
+install c c
+state c
+identity a
+identity b
+acquire ra 1 a 1 1
+call ra 1 1 1 in=ab cap=8
+calls a 1 1
+clear
+identity a
+install c c
+destroy
+
+# Activation identity exhaustion is a retained activation failure, never a
+# usable reference or a callback, and does not disturb the existing instance.
+runtime act counters=1,18446744073709551615,1
+policy allow
+install a a
+identity a
+acquire ra 1 a 1 1
+call ra 1 1 1 in=ab cap=8
+calls a 1 1
+install b b
+identity b
+state b
+failure b
+acquire rb 1 b 2 1
+calls b 2 1
+call ra 1 1 1 in=cd cap=8
+calls a 1 1
+remove b
+destroy
+
+# Handle identity: the last value is issued once, the next acquisition is
+# exhausted, releasing does not wrap the counter back to an earlier identity.
+runtime hand counters=1,1,18446744073709551615
+policy allow
+install a a
+identity a
+acquire r1 1 a 1 1
+acquire r2 1 a 1 1
+call r1 1 1 1 in=ab cap=8
+calls a 1 1
+release r1 1
+acquire r3 1 a 1 1
+call r1 1 1 1 in=ab cap=8
+calls a 1 1
+destroy

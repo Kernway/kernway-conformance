@@ -1,0 +1,10 @@
+runtime cleared: created
+install a: accepted state=active
+install b: accepted state=active
+clear: ok cleanups=[b:3,a:2,a:1]
+clear: ok
+destroy cleared: ok
+runtime dropped: created
+install a: accepted state=active
+install b: accepted state=active
+destroy dropped: ok cleanups=[b:3,a:2,a:1]

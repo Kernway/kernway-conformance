@@ -1,0 +1,15 @@
+# Repeated clear releases active resources once. Dropping a runtime directly
+# also stops active instances in consumer-before-provider order.
+define resourceA requires=- promises=1 actions=provide(1,5);cleanup(1);cleanup(2)
+define resourceB requires=1 promises=- actions=cleanup(3)
+
+runtime cleared
+install a resourceA
+install b resourceB
+clear
+clear
+destroy
+runtime dropped
+install a resourceA
+install b resourceB
+destroy

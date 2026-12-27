@@ -1,0 +1,28 @@
+runtime main: created
+policy allow: ok
+install consumer: accepted state=pending missing=[1]
+identity consumer: instance=1 activation=none
+acquire rc_early: rejected reason=not-found
+calls consumer 2 1: 0
+install source: accepted state=active
+identity source: instance=2 activation=1
+identity consumer: instance=1 activation=2
+acquire rc: ok
+call rc: ok out=ABC len=3 guard=ok
+calls consumer 2 1: 1
+calls source 1 1: 0
+remove source: removed cleanups=[consumer:2,source:1]
+state consumer: pending missing=[1]
+identity consumer: instance=1 activation=none
+call rc: stale-reference guard=ok
+calls consumer 2 1: 1
+install source: accepted state=active
+identity source: instance=3 activation=3
+identity consumer: instance=1 activation=4
+acquire rc2: ok
+call rc: stale-reference guard=ok
+call rc2: ok out=ABC len=3 guard=ok
+calls consumer 2 1: 2
+remove source: removed cleanups=[consumer:2,source:1]
+state consumer: pending missing=[1]
+destroy main: ok

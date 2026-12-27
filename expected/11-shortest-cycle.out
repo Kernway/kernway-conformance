@@ -1,0 +1,13 @@
+runtime main: created
+install root: accepted state=pending missing=[2]
+install z: accepted state=pending missing=[1]
+install a: accepted state=pending missing=[3]
+install c: accepted state=pending missing=[1]
+install b: accepted state=pending missing=[1]
+install tail: accepted state=pending missing=[1]
+diagnose root: missing=[2:providers=[a,b,z]] cycle=[root,b,root]
+diagnose a: missing=[3:providers=[c]] cycle=[a,c,root,a]
+diagnose tail: missing=[1:providers=[root]] cycle=none
+remove b: removed
+diagnose root: missing=[2:providers=[a,z]] cycle=[root,z,root]
+destroy main: ok

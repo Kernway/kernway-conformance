@@ -1,0 +1,43 @@
+# T05: a valid reference is bound to one provider instance, service and
+# operation. Requesting another instance's service or a different operation
+# number is rejected before either target runs; both target counts stay put.
+define alpha requires=- promises=1 actions=provide(1,10);operation(1,1,upper);operation(1,2,echo)
+define beta requires=- promises=2 actions=provide(2,20);operation(2,1,upper)
+
+runtime main
+policy allow
+install alpha alpha
+install beta beta
+acquire ra 1 alpha 1 1
+acquire ra2 1 alpha 1 2
+acquire rb 1 beta 2 1
+call ra 1 1 1 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+# alpha's reference cannot request beta's service 2.
+call ra 1 2 1 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+# alpha's reference bound to operation 1 cannot request operation 2.
+call ra 1 1 2 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+# beta's valid reference cannot request alpha's service or another operation.
+call rb 1 1 1 in=abc cap=8
+call rb 1 2 2 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+# Each correctly bound reference works and runs only its own target once.
+call ra2 1 1 2 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+call rb 1 2 1 in=abc cap=8
+calls alpha 1 1
+calls alpha 1 2
+calls beta 2 1
+destroy

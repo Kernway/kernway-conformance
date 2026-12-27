@@ -1,0 +1,38 @@
+runtime main: created
+policy allow: ok
+install svc: accepted state=active
+identity svc: instance=1 activation=1
+acquire old: ok
+call old: ok out=HELLO len=5 guard=ok
+clear: ok cleanups=[svc:3]
+state svc: unknown
+identity svc: unknown
+call old: stale-reference guard=ok
+install svc: accepted state=active
+identity svc: instance=2 activation=2
+call old: stale-reference guard=ok
+acquire fresh: ok
+call fresh: ok out=HELLO len=5 guard=ok
+call old: stale-reference guard=ok
+calls svc 1 1: 2
+call fresh: buffer-too-small required=3 guard=ok
+calls svc 1 1: 3
+runtime other: created
+policy allow: ok
+install svc: accepted state=active
+identity svc: instance=1 activation=1
+call old: stale-reference guard=ok
+calls svc 1 1: 0
+acquire local: ok
+call local: ok out=HELLO len=5 guard=ok
+call fresh: stale-reference guard=ok
+calls svc 1 1: 1
+select main: ok
+destroy main: ok cleanups=[svc:3]
+select other: ok
+call old: stale-reference guard=ok
+call fresh: stale-reference guard=ok
+release fresh: stale-reference
+call local: ok out=XYZ len=3 guard=ok
+calls svc 1 1: 2
+destroy other: ok cleanups=[svc:3]

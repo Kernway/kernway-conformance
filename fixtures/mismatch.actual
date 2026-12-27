@@ -1,0 +1,5 @@
+runtime main: created
+install consumer -> state=pending missing=[2]
+install middle -> state=pending missing=[1]
+install source -> state=active
+value 3: 2

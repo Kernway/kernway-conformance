@@ -1,0 +1,33 @@
+runtime main: created
+policy allow: ok
+install upper: accepted state=active
+acquire r1: ok
+calls upper 1 1: 0
+call r1: caller-mismatch guard=ok
+call r1: caller-mismatch guard=ok
+calls upper 1 1: 0
+call r1: ok out=AB len=2 guard=ok
+calls upper 1 1: 1
+policy error: ok
+acquire rerr: rejected reason=policy-error
+calls upper 1 1: 1
+call r1: policy-error guard=ok
+calls upper 1 1: 1
+policy allow: ok
+call r1: ok out=EF len=2 guard=ok
+calls upper 1 1: 2
+policy none: ok
+acquire rnone: rejected reason=policy-denied
+call r1: policy-denied guard=ok
+calls upper 1 1: 2
+call r1: stale-reference guard=ok
+policy allow: ok
+acquire rfresh: ok
+call rfresh: ok out=IJ len=2 guard=ok
+calls upper 1 1: 3
+release rfresh: caller-mismatch
+call rfresh: ok out=KL len=2 guard=ok
+calls upper 1 1: 4
+release rfresh: ok
+call rfresh: stale-reference guard=ok
+destroy main: ok

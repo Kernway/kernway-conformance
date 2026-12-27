@@ -1,0 +1,15 @@
+runtime main: created
+install source: accepted state=active
+install other: accepted state=active
+install middle: accepted state=active
+install consumer: accepted state=active
+remove source: removed cleanups=[consumer:3,middle:2,source:1]
+state other: active
+value 8: 8
+provider 8: other
+state middle: pending missing=[1]
+state consumer: pending missing=[2]
+value 3: none
+clear: ok cleanups=[other:8]
+clear: ok
+destroy main: ok

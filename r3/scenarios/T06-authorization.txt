@@ -1,0 +1,55 @@
+# T06: managed acquisition and calls are denied without policy. Explicit
+# allowance permits one call. Withdrawal by policy denial or explicit
+# revocation immediately blocks new calls; reauthorization never revives an
+# old managed reference and requires a fresh acquisition.
+define upper requires=- promises=1 actions=provide(1,10);operation(1,1,upper)
+
+runtime main
+install upper upper
+acquire r0 7 upper 1 1
+calls upper 1 1
+policy allow
+acquire r1 7 upper 1 1
+call r1 7 1 1 in=ab cap=8
+calls upper 1 1
+# Withdrawal through policy denial permanently invalidates r1.
+policy deny
+call r1 7 1 1 in=ab cap=8
+call r1 7 1 1 in=ab cap=8
+calls upper 1 1
+# Re-allowing the policy does not revive r1; only a new reference works.
+policy allow
+call r1 7 1 1 in=ab cap=8
+acquire r2 7 upper 1 1
+call r2 7 1 1 in=ab cap=8
+calls upper 1 1
+# Explicit revocation immediately invalidates every live reference of caller 7.
+acquire r3 7 upper 1 1
+call r3 7 1 1 in=cd cap=8
+calls upper 1 1
+revoke 7
+call r3 7 1 1 in=cd cap=8
+call r2 7 1 1 in=cd cap=8
+calls upper 1 1
+policy allow
+acquire r4 7 upper 1 1
+call r4 7 1 1 in=ef cap=8
+calls upper 1 1
+# Revoking another caller leaves caller 7's reference usable.
+revoke 8
+call r4 7 1 1 in=gh cap=8
+calls upper 1 1
+# A policy denial also blocks acquisition without issuing a reference.
+policy deny
+acquire r5 7 upper 1 1
+policy allow
+acquire r5 7 upper 1 1
+call r5 7 1 1 in=ij cap=8
+calls upper 1 1
+# Revoke-all is idempotent and forces reacquisition as well.
+revoke-all
+call r5 7 1 1 in=ij cap=8
+acquire r6 7 upper 1 1
+call r6 7 1 1 in=kl cap=8
+calls upper 1 1
+destroy

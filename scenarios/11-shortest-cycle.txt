@@ -1,0 +1,22 @@
+# The shortest cycle through the queried instance wins over longer routes and
+# alternative providers. Removing one candidate lets the next shortest win.
+define root requires=2 promises=1 actions=provide(1,41)
+define a requires=3 promises=2 actions=provide(2,42)
+define b requires=1 promises=2 actions=provide(2,43)
+define c requires=1 promises=3 actions=provide(3,44)
+define z requires=1 promises=2 actions=provide(2,45)
+define tail requires=1 promises=- actions=-
+
+runtime main
+install root root
+install z z
+install a a
+install c c
+install b b
+install tail tail
+diagnose root
+diagnose a
+diagnose tail
+remove b
+diagnose root
+destroy

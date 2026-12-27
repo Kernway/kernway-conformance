@@ -1,0 +1,35 @@
+# T03: removing an upstream stops the consumer but keeps its registration.
+# Reactivation keeps the consumer instance identity and assigns a new
+# activation identity; a call reference from the previous activation never
+# revives, while a freshly acquired one works.
+define source requires=- promises=1 actions=provide(1,7);operation(1,1,echo);cleanup(1)
+define consumer requires=1 promises=2 actions=copy(2,1);operation(2,1,upper);cleanup(2)
+
+runtime main
+policy allow
+install consumer consumer
+identity consumer
+acquire rc_early 5 consumer 2 1
+calls consumer 2 1
+install source source
+identity source
+identity consumer
+acquire rc 5 consumer 2 1
+call rc 5 2 1 in=abc cap=8
+calls consumer 2 1
+calls source 1 1
+remove source
+state consumer
+identity consumer
+call rc 5 2 1 in=abc cap=8
+calls consumer 2 1
+install source source
+identity source
+identity consumer
+acquire rc2 5 consumer 2 1
+call rc 5 2 1 in=abc cap=8
+call rc2 5 2 1 in=abc cap=8
+calls consumer 2 1
+remove source
+state consumer
+destroy

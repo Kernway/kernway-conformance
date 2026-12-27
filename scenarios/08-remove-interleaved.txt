@@ -1,0 +1,23 @@
+# An unrelated active instance can sit between a provider and its consumers in
+# activation order. Removing the provider must not drop that unrelated lease;
+# clear must still stop it exactly once.
+define source requires=- promises=1 actions=provide(1,8);cleanup(1)
+define middle requires=1 promises=2 actions=copy(2,1);cleanup(2)
+define consumer requires=2 promises=3 actions=copy(3,2);cleanup(3)
+define other requires=- promises=8 actions=provide(8,8);cleanup(8)
+
+runtime main
+install source source
+install other other
+install middle middle
+install consumer consumer
+remove source
+state other
+value 8
+provider 8
+state middle
+state consumer
+value 3
+clear
+clear
+destroy

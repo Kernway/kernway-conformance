@@ -1,0 +1,17 @@
+# Staged services and registered cleanups roll back in LIFO order. A second
+# failure occurs after the callback succeeds but a promised output is absent.
+define failbad requires=- promises=1 actions=provide(1,42);cleanup(1);cleanup(2);fail
+define unmet requires=- promises=4 actions=cleanup(11);cleanup(12)
+
+runtime main
+install bad failbad
+state bad
+value 1
+provider 1
+remove bad
+install unmet unmet
+state unmet
+value 4
+provider 4
+remove unmet
+destroy

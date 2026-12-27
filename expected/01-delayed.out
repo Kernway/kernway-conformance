@@ -1,0 +1,15 @@
+runtime main: created
+install a-consumer: accepted state=pending missing=[2]
+install b-middle: accepted state=pending missing=[1]
+install c-source: accepted state=active
+state a-consumer: active
+state b-middle: active
+state c-source: active
+value 3: 1
+provider 3: a-consumer
+value 2: 1
+provider 2: b-middle
+value 1: 1
+provider 1: c-source
+clear: ok
+destroy main: ok

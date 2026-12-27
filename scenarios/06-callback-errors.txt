@@ -1,0 +1,16 @@
+# A callback reading an undeclared service fails categorically. A callback
+# that registers an effect and then returns an error rolls that effect back.
+define source requires=- promises=1 actions=provide(1,7);cleanup(70)
+define undeclared requires=- promises=- actions=read(1)
+define failing requires=- promises=- actions=cleanup(5);fail
+
+runtime main
+install source source
+install reader undeclared
+state reader
+provider 1
+install failing failing
+state failing
+remove reader
+remove failing
+destroy

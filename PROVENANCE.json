@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "repository": "kernway-conformance",
+  "source_repository": "kernway",
+  "source_commit": "3696157f82f758e55fbf14f8a88db1b42d039064",
+  "history": "new independent repository; source history remains in kernway",
+  "path_map": [
+    {
+      "from": "conformance/README.md",
+      "to": "README.md"
+    },
+    {
+      "from": "conformance/c/r1_api_tests.c",
+      "to": "c/r1_api_tests.c"
+    },
+    {
+      "from": "conformance/c/r1_host.c",
+      "to": "c/r1_host.c"
+    },
+    {
+      "from": "conformance/c/r3_api_tests.c",
+      "to": "c/r3_api_tests.c"
+    },
+    {
+      "from": "conformance/compare.py",
+      "to": "compare.py"
+    },
+    {
+      "from": "conformance/cpp/header_check.cpp",
+      "to": "cpp/header_check.cpp"
+    },
+    {
+      "from": "conformance/expected/01-delayed.out",
+      "to": "expected/01-delayed.out"
+    },
+    {
+      "from": "conformance/expected/02-remove-recover.out",
+      "to": "expected/02-remove-recover.out"
+    },
+    {
+      "from": "conformance/expected/03-rollback.out",
+      "to": "expected/03-rollback.out"
+    },
+    {
+      "from": "conformance/expected/04-conflict-isolation.out",
+      "to": "expected/04-conflict-isolation.out"
+    },
+    {
+      "from": "conformance/expected/05-close.out",
+      "to": "expected/05-close.out"
+    },
+    {
+      "from": "conformance/expected/06-callback-errors.out",
+      "to": "expected/06-callback-errors.out"
+    },
+    {
+      "from": "conformance/expected/07-empty.out",
+      "to": "expected/07-empty.out"
+    },
+    {
+      "from": "conformance/expected/08-remove-interleaved.out",
+      "to": "expected/08-remove-interleaved.out"
+    },
+    {
+      "from": "conformance/expected/09-diagnose-cycle.out",
+      "to": "expected/09-diagnose-cycle.out"
+    },
+    {
+      "from": "conformance/expected/10-diagnose-candidates.out",
+      "to": "expected/10-diagnose-candidates.out"
+    },
+    {
+      "from": "conformance/expected/11-shortest-cycle.out",
+      "to": "expected/11-shortest-cycle.out"
+    },
+    {
+      "from": "conformance/expected/12-promised-output-rollback.out",
+      "to": "expected/12-promised-output-rollback.out"
+    },
+    {
+      "from": "conformance/fixtures/mismatch.actual",
+      "to": "fixtures/mismatch.actual"
+    },
+    {
+      "from": "conformance/fixtures/mismatch.expected",
+      "to": "fixtures/mismatch.expected"
+    },
+    {
+      "from": "conformance/r3/expected/T01-cross-runtime.out",
+      "to": "r3/expected/T01-cross-runtime.out"
+    },
+    {
+      "from": "conformance/r3/expected/T02-reinstall.out",
+      "to": "r3/expected/T02-reinstall.out"
+    },
+    {
+      "from": "conformance/r3/expected/T03-dependency-reactivation.out",
+      "to": "r3/expected/T03-dependency-reactivation.out"
+    },
+    {
+      "from": "conformance/r3/expected/T04-clear-destroy-rebuild.out",
+      "to": "r3/expected/T04-clear-destroy-rebuild.out"
+    },
+    {
+      "from": "conformance/r3/expected/T05-binding-call.out",
+      "to": "r3/expected/T05-binding-call.out"
+    },
+    {
+      "from": "conformance/r3/expected/T06-authorization.out",
+      "to": "r3/expected/T06-authorization.out"
+    },
+    {
+      "from": "conformance/r3/expected/T07-caller-policy.out",
+      "to": "r3/expected/T07-caller-policy.out"
+    },
+    {
+      "from": "conformance/r3/expected/T08-rollback-pending-release.out",
+      "to": "r3/expected/T08-rollback-pending-release.out"
+    },
+    {
+      "from": "conformance/r3/expected/T09-identity-exhaustion.out",
+      "to": "r3/expected/T09-identity-exhaustion.out"
+    },
+    {
+      "from": "conformance/r3/expected/T10-bounded-output.out",
+      "to": "r3/expected/T10-bounded-output.out"
+    },
+    {
+      "from": "conformance/r3/scenarios/T01-cross-runtime.txt",
+      "to": "r3/scenarios/T01-cross-runtime.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T02-reinstall.txt",
+      "to": "r3/scenarios/T02-reinstall.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T03-dependency-reactivation.txt",
+      "to": "r3/scenarios/T03-dependency-reactivation.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T04-clear-destroy-rebuild.txt",
+      "to": "r3/scenarios/T04-clear-destroy-rebuild.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T05-binding-call.txt",
+      "to": "r3/scenarios/T05-binding-call.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T06-authorization.txt",
+      "to": "r3/scenarios/T06-authorization.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T07-caller-policy.txt",
+      "to": "r3/scenarios/T07-caller-policy.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T08-rollback-pending-release.txt",
+      "to": "r3/scenarios/T08-rollback-pending-release.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T09-identity-exhaustion.txt",
+      "to": "r3/scenarios/T09-identity-exhaustion.txt"
+    },
+    {
+      "from": "conformance/r3/scenarios/T10-bounded-output.txt",
+      "to": "r3/scenarios/T10-bounded-output.txt"
+    },
+    {
+      "from": "conformance/run.py",
+      "to": "run.py"
+    },
+    {
+      "from": "conformance/run_inventory_negatives.py",
+      "to": "run_inventory_negatives.py"
+    },
+    {
+      "from": "conformance/scenarios/01-delayed.txt",
+      "to": "scenarios/01-delayed.txt"
+    },
+    {
+      "from": "conformance/scenarios/02-remove-recover.txt",
+      "to": "scenarios/02-remove-recover.txt"
+    },
+    {
+      "from": "conformance/scenarios/03-rollback.txt",
+      "to": "scenarios/03-rollback.txt"
+    },
+    {
+      "from": "conformance/scenarios/04-conflict-isolation.txt",
+      "to": "scenarios/04-conflict-isolation.txt"
+    },
+    {
+      "from": "conformance/scenarios/05-close.txt",
+      "to": "scenarios/05-close.txt"
+    },
+    {
+      "from": "conformance/scenarios/06-callback-errors.txt",
+      "to": "scenarios/06-callback-errors.txt"
+    },
+    {
+      "from": "conformance/scenarios/07-empty.txt",
+      "to": "scenarios/07-empty.txt"
+    },
+    {
+      "from": "conformance/scenarios/08-remove-interleaved.txt",
+      "to": "scenarios/08-remove-interleaved.txt"
+    },
+    {
+      "from": "conformance/scenarios/09-diagnose-cycle.txt",
+      "to": "scenarios/09-diagnose-cycle.txt"
+    },
+    {
+      "from": "conformance/scenarios/10-diagnose-candidates.txt",
+      "to": "scenarios/10-diagnose-candidates.txt"
+    },
+    {
+      "from": "conformance/scenarios/11-shortest-cycle.txt",
+      "to": "scenarios/11-shortest-cycle.txt"
+    },
+    {
+      "from": "conformance/scenarios/12-promised-output-rollback.txt",
+      "to": "scenarios/12-promised-output-rollback.txt"
+    }
+  ],
+  "split_touched_files": [
+    ".gitattributes",
+    ".gitignore",
+    "LICENSE",
+    "PROVENANCE.json",
+    "README.md",
+    "check_delivery.py",
+    "frozen.sha256",
+    "run.py",
+    "run_inventory_negatives.py"
+  ]
+}

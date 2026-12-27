@@ -1,0 +1,43 @@
+runtime main: created
+install upper: accepted state=active
+acquire r0: rejected reason=policy-denied
+calls upper 1 1: 0
+policy allow: ok
+acquire r1: ok
+call r1: ok out=AB len=2 guard=ok
+calls upper 1 1: 1
+policy deny: ok
+call r1: policy-denied guard=ok
+call r1: stale-reference guard=ok
+calls upper 1 1: 1
+policy allow: ok
+call r1: stale-reference guard=ok
+acquire r2: ok
+call r2: ok out=AB len=2 guard=ok
+calls upper 1 1: 2
+acquire r3: ok
+call r3: ok out=CD len=2 guard=ok
+calls upper 1 1: 3
+revoke 7: ok
+call r3: stale-reference guard=ok
+call r2: stale-reference guard=ok
+calls upper 1 1: 3
+policy allow: ok
+acquire r4: ok
+call r4: ok out=EF len=2 guard=ok
+calls upper 1 1: 4
+revoke 8: ok
+call r4: ok out=GH len=2 guard=ok
+calls upper 1 1: 5
+policy deny: ok
+acquire r5: rejected reason=policy-denied
+policy allow: ok
+acquire r5: ok
+call r5: ok out=IJ len=2 guard=ok
+calls upper 1 1: 6
+revoke-all: ok
+call r5: stale-reference guard=ok
+acquire r6: ok
+call r6: ok out=KL len=2 guard=ok
+calls upper 1 1: 7
+destroy main: ok

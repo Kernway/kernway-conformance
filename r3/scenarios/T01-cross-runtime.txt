@@ -1,0 +1,32 @@
+# T01: references are bound to their issuing runtime even when both runtimes
+# use the same instance name, service and operation. Cross-use is rejected
+# before the target runs; each runtime's own reference remains callable.
+define upper requires=- promises=1 actions=provide(1,10);operation(1,1,upper)
+define echo requires=- promises=1 actions=provide(1,20);operation(1,1,echo)
+
+runtime alpha
+policy allow
+install shared upper
+acquire a1 1 shared 1 1
+runtime beta
+policy allow
+install shared echo
+acquire b1 2 shared 1 1
+
+# alpha's reference submitted to beta is stale and beta's target count stays 0.
+call a1 1 1 1 in=abc cap=8
+calls shared 1 1
+# beta's reference submitted to alpha is stale and alpha's target count stays 0.
+select alpha
+call b1 2 1 1 in=abc cap=8
+calls shared 1 1
+# Each own reference still works once.
+call a1 1 1 1 in=abc cap=8
+calls shared 1 1
+select beta
+call b1 2 1 1 in=abc cap=8
+calls shared 1 1
+
+destroy
+select alpha
+destroy

@@ -1,0 +1,12 @@
+runtime main: created
+install bad: accepted state=failed reason=start-failed service=none cleanups=[bad:2,bad:1]
+state bad: failed reason=start-failed service=none
+value 1: none
+provider 1: none
+remove bad: removed
+install unmet: accepted state=failed reason=promise-unmet service=4 cleanups=[unmet:12,unmet:11]
+state unmet: failed reason=promise-unmet service=4
+value 4: none
+provider 4: none
+remove unmet: removed
+destroy main: ok

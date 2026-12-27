@@ -1,0 +1,41 @@
+runtime main: created
+policy allow: ok
+install svc: accepted state=active
+acquire r1: ok
+acquire r2: ok
+acquire r3: ok
+acquire r4: ok
+call r1: ok out=- len=0 guard=ok
+calls svc 1 1: 1
+call r2: ok out=abc len=3 guard=ok
+calls svc 1 2: 1
+call r1: buffer-too-small required=5 guard=ok
+calls svc 1 1: 2
+call r1: output-pending guard=ok
+calls svc 1 1: 2
+output r1: buffer-too-small required=5 guard=ok
+output r1: caller-mismatch guard=ok
+output r1: ok out=HELLO len=5 guard=ok
+calls svc 1 1: 2
+output r1: ok out=HELLO len=5 guard=ok
+calls svc 1 1: 2
+output-release r1: ok
+output-release r1: not-found
+calls svc 1 1: 2
+call r1: ok out=AGAIN len=5 guard=ok
+calls svc 1 1: 3
+call r1: buffer-too-small required=7 guard=ok
+calls svc 1 1: 4
+output-release r1: ok
+calls svc 1 1: 4
+call r3: target-failed guard=ok
+calls svc 1 3: 1
+output r3: not-found guard=ok
+calls svc 1 1: 4
+call r4: ok out=- len=0 guard=ok
+calls svc 1 4: 1
+call r2: ok out=- len=0 guard=ok
+calls svc 1 2: 2
+call r1: buffer-too-small required=4 guard=ok
+calls svc 1 1: 5
+destroy main: ok

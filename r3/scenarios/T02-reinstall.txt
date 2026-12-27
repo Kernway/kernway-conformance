@@ -1,0 +1,43 @@
+# T02: removing and reinstalling the same name and service issues new
+# identities. Old references never reach the replacement; a rejected duplicate
+# install leaves existing references and target counts untouched.
+define upper requires=- promises=1 actions=provide(1,10);operation(1,1,upper);cleanup(4)
+define echoish requires=- promises=1 actions=provide(1,20);operation(1,1,echo);cleanup(5)
+
+runtime main
+policy allow
+install svc upper
+identity svc
+acquire old 1 svc 1 1
+call old 1 1 1 in=hello cap=8
+install svc echoish
+call old 1 1 1 in=hello cap=8
+calls svc 1 1
+remove svc
+state svc
+identity svc
+call old 1 1 1 in=hello cap=8
+calls svc 1 1
+install svc echoish
+identity svc
+acquire new 1 svc 1 1
+call old 1 1 1 in=hello cap=8
+call new 1 1 1 in=hello cap=8
+calls svc 1 1
+call old 1 1 1 in=hello cap=8
+call new 1 1 1 in=hello cap=8
+calls svc 1 1
+release new 1
+call new 1 1 1 in=hello cap=8
+remove svc
+install svc upper
+identity svc
+acquire newest 1 svc 1 1
+call newest 1 1 1 in=hello cap=8
+calls svc 1 1
+call old 1 1 1 in=hello cap=8
+call new 1 1 1 in=hello cap=8
+call newest 1 1 1 in=hello cap=8
+calls svc 1 1
+release newest 1
+destroy

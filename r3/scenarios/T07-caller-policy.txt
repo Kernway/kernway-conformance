@@ -1,0 +1,42 @@
+# T07: caller identity is taken from the host's trusted argument path. A
+# transferred or forged caller is rejected before the target. Policy errors
+# have an independent status and do not revoke a reference; no policy denies.
+define upper requires=- promises=1 actions=provide(1,10);operation(1,1,upper)
+
+runtime main
+policy allow
+install upper upper
+acquire r1 1 upper 1 1
+calls upper 1 1
+call r1 2 1 1 in=ab cap=8
+call r1 999 1 1 in=ab cap=8
+calls upper 1 1
+call r1 1 1 1 in=ab cap=8
+calls upper 1 1
+# Policy failure is distinct from ordinary denial and from stale reference.
+policy error
+acquire rerr 1 upper 1 1
+calls upper 1 1
+call r1 1 1 1 in=cd cap=8
+calls upper 1 1
+# A policy error leaves r1 available for after the host fixes its policy.
+policy allow
+call r1 1 1 1 in=ef cap=8
+calls upper 1 1
+# Removing the policy returns to default deny for acquisition and calls.
+policy none
+acquire rnone 1 upper 1 1
+call r1 1 1 1 in=gh cap=8
+calls upper 1 1
+call r1 1 1 1 in=gh cap=8
+policy allow
+acquire rfresh 1 upper 1 1
+call rfresh 1 1 1 in=ij cap=8
+calls upper 1 1
+# A different caller cannot release, copy or invoke another caller's value.
+release rfresh 2
+call rfresh 1 1 1 in=kl cap=8
+calls upper 1 1
+release rfresh 1
+call rfresh 1 1 1 in=kl cap=8
+destroy

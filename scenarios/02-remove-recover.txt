@@ -1,0 +1,31 @@
+# A replacement source restores the original consumer; an unrelated instance
+# survives, and cleanups run consumers-first when the source is removed.
+define source requires=- promises=1 actions=provide(1,1);cleanup(1)
+define source2 requires=- promises=1 actions=provide(1,2);cleanup(1)
+define middle requires=1 promises=2 actions=copy(2,1);cleanup(2)
+define consumer requires=2 promises=3 actions=copy(3,2);cleanup(3)
+define unrelated requires=- promises=8 actions=provide(8,8);cleanup(9)
+
+runtime main
+install a-consumer consumer
+install b-middle middle
+install u-other unrelated
+install c-source source
+value 3
+provider 3
+remove c-source
+remove c-source
+state a-consumer
+state b-middle
+state c-source
+state u-other
+value 3
+provider 2
+provider 1
+install d-source source2
+value 3
+value 2
+provider 1
+state a-consumer
+remove u-other
+destroy

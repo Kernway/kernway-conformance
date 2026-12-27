@@ -1,0 +1,47 @@
+# T04: clear then rebuild cannot revive old references; a new runtime never
+# accepts another runtime's references. A reference retained after its own
+# runtime was destroyed is only an opaque value and is rejected by the new
+# runtime without dereferencing the old runtime pointer.
+define upper requires=- promises=1 actions=provide(1,10);operation(1,1,upper);cleanup(3)
+
+runtime main
+policy allow
+install svc upper
+identity svc
+acquire old 1 svc 1 1
+call old 1 1 1 in=hello cap=8
+clear
+state svc
+identity svc
+call old 1 1 1 in=hello cap=8
+install svc upper
+identity svc
+call old 1 1 1 in=hello cap=8
+acquire fresh 1 svc 1 1
+call fresh 1 1 1 in=hello cap=8
+call old 1 1 1 in=hello cap=8
+calls svc 1 1
+# Leave a staged result on fresh so destroy has pending output to reclaim.
+call fresh 1 1 1 in=abc cap=2
+calls svc 1 1
+
+runtime other
+policy allow
+install svc upper
+identity svc
+call old 1 1 1 in=abc cap=8
+calls svc 1 1
+acquire local 1 svc 1 1
+call local 1 1 1 in=hello cap=8
+call fresh 1 1 1 in=xyz cap=8
+calls svc 1 1
+select main
+# old and fresh belong to main, which is destroyed while both values remain.
+destroy
+select other
+call old 1 1 1 in=xyz cap=8
+call fresh 1 1 1 in=xyz cap=8
+release fresh 1
+call local 1 1 1 in=xyz cap=8
+calls svc 1 1
+destroy

@@ -1,0 +1,10 @@
+runtime main: created
+install source: accepted state=active
+install reader: accepted state=failed reason=undeclared-service service=1
+state reader: failed reason=undeclared-service service=1
+provider 1: source
+install failing: accepted state=failed reason=start-failed service=none cleanups=[failing:5]
+state failing: failed reason=start-failed service=none
+remove reader: removed
+remove failing: removed
+destroy main: ok cleanups=[source:70]

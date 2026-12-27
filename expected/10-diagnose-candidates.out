@@ -1,0 +1,21 @@
+runtime main: created
+install self: accepted state=pending missing=[1,3]
+install other: accepted state=pending missing=[2]
+install broken: accepted state=failed reason=start-failed service=none
+diagnose self: missing=[1:providers=[broken,other,self],3:providers=[]] cycle=[self,self]
+diagnose broken: none
+state broken: failed reason=start-failed service=none
+failure broken: reason=start-failed service=none
+provider 1: none
+install order: accepted state=pending missing=[3,1]
+diagnose order: missing=[3:providers=[],1:providers=[broken,other,self]] cycle=none
+diagnose ghost: none
+install fallback: accepted state=active
+diagnose self: missing=[3:providers=[]] cycle=none
+provider 1: fallback
+value 1: 0
+failure fallback: none
+install hidden: accepted state=pending missing=[8]
+install root4: accepted state=pending missing=[4]
+diagnose root4: missing=[4:providers=[]] cycle=none
+destroy main: ok

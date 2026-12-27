@@ -1,0 +1,23 @@
+runtime main: created
+install a-consumer: accepted state=pending missing=[2]
+install b-middle: accepted state=pending missing=[1]
+install u-other: accepted state=active
+install c-source: accepted state=active
+value 3: 1
+provider 3: a-consumer
+remove c-source: removed cleanups=[a-consumer:3,b-middle:2,c-source:1]
+remove c-source: not-found
+state a-consumer: pending missing=[2]
+state b-middle: pending missing=[1]
+state c-source: unknown
+state u-other: active
+value 3: none
+provider 2: none
+provider 1: none
+install d-source: accepted state=active
+value 3: 2
+value 2: 2
+provider 1: d-source
+state a-consumer: active
+remove u-other: removed cleanups=[u-other:9]
+destroy main: ok cleanups=[a-consumer:3,b-middle:2,d-source:1]

@@ -1,0 +1,77 @@
+# T08: failed, pending and rolled-back activations never yield a usable
+# reference. Staged resources run cleanups in reverse order exactly once.
+# Unrelated active instances and their references keep working; releasing a
+# reference twice is stale, not a second release.
+define bad requires=- promises=1 actions=provide(1,1);operation(1,1,upper);cleanup(1);cleanup(2);fail
+define waiter requires=1 promises=2 actions=copy(2,1);operation(2,1,echo);cleanup(5)
+define good requires=- promises=3 actions=provide(3,30);operation(3,1,upper);cleanup(7)
+define source requires=- promises=1 actions=provide(1,7)
+
+runtime main
+policy allow
+# bad rolls back its staged service, operation and cleanups in reverse order.
+install bad bad
+identity bad
+state bad
+provider 1
+acquire rbad 1 bad 1 1
+calls bad 1 1
+failure bad
+# waiter is pending with no activation identity and no reference.
+install waiter waiter
+identity waiter
+acquire rwait 1 waiter 2 1
+# good is unrelated and stays active and callable through its reference.
+install good good
+identity good
+acquire rgood 1 good 3 1
+call rgood 1 3 1 in=ok cap=8
+calls good 3 1
+# Removing the failed registration runs no extra cleanup and still no ref.
+remove bad
+acquire rbad 1 bad 1 1
+calls bad 1 1
+call rgood 1 3 1 in=still cap=8
+calls good 3 1
+# Supplying the dependency activates waiter once.
+install source source
+identity source
+identity waiter
+acquire rwait2 1 waiter 2 1
+call rwait2 1 2 1 in=xy cap=8
+calls waiter 2 1
+calls good 3 1
+# Removing the provider stops waiter and invalidates its reference but keeps
+# the waiter registration and its instance identity.
+remove source
+state waiter
+identity waiter
+call rwait2 1 2 1 in=xy cap=8
+calls waiter 2 1
+acquire rwait_again 1 waiter 2 1
+call rgood 1 3 1 in=still cap=8
+calls good 3 1
+identity good
+# Restoring the dependency reactivates waiter with a new activation identity.
+install source2 source
+identity source2
+identity waiter
+call rwait2 1 2 1 in=zz cap=8
+acquire rwait3 1 waiter 2 1
+call rwait3 1 2 1 in=zz cap=8
+calls waiter 2 1
+# Releasing twice never runs a second release or affects the target.
+acquire rtemp 1 good 3 1
+call rtemp 1 3 1 in=ab cap=8
+calls good 3 1
+release rtemp 1
+release rtemp 1
+call rtemp 1 3 1 in=ab cap=8
+calls good 3 1
+# Removing waiter runs its cleanup for this activation only once.
+remove waiter
+state waiter
+call rwait3 1 2 1 in=zz cap=8
+call rgood 1 3 1 in=end cap=8
+calls good 3 1
+destroy

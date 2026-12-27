@@ -1,0 +1,31 @@
+runtime main: created
+install consumer: accepted state=pending missing=[2]
+diagnose consumer: missing=[2:providers=[]] cycle=none
+install bad: accepted state=failed reason=promise-unmet service=1 cleanups=[bad:2,bad:1]
+state bad: failed reason=promise-unmet service=1
+failure bad: reason=promise-unmet service=1
+diagnose bad: none
+value 2: none
+provider 2: none
+diagnose consumer: missing=[2:providers=[bad]] cycle=none
+remove bad: removed
+install ok: accepted state=active
+provider 1: ok
+provider 2: ok
+provider 3: consumer
+value 2: 53
+value 3: 50
+diagnose consumer: none
+state consumer: active
+failure ok: none
+runtime other: created
+failure consumer: unknown
+select main: ok
+clear: ok
+provider 1: none
+provider 2: none
+value 3: none
+clear: ok
+destroy main: ok
+select other: ok
+destroy other: ok

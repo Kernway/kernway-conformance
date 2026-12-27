@@ -1,0 +1,21 @@
+runtime alpha: created
+policy allow: ok
+install shared: accepted state=active
+acquire a1: ok
+runtime beta: created
+policy allow: ok
+install shared: accepted state=active
+acquire b1: ok
+call a1: stale-reference guard=ok
+calls shared 1 1: 0
+select alpha: ok
+call b1: stale-reference guard=ok
+calls shared 1 1: 0
+call a1: ok out=ABC len=3 guard=ok
+calls shared 1 1: 1
+select beta: ok
+call b1: ok out=abc len=3 guard=ok
+calls shared 1 1: 1
+destroy beta: ok
+select alpha: ok
+destroy alpha: ok

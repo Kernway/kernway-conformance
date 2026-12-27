@@ -1,0 +1,26 @@
+runtime main: created
+install a: accepted state=pending missing=[2]
+diagnose a: missing=[2:providers=[]] cycle=none
+install b: accepted state=pending missing=[3]
+install c: accepted state=pending missing=[1]
+install tail: accepted state=pending missing=[1]
+diagnose a: missing=[2:providers=[b]] cycle=[a,b,c,a]
+diagnose tail: missing=[1:providers=[a]] cycle=none
+failure a: none
+diagnose ghost: none
+remove c: removed
+diagnose a: missing=[2:providers=[b]] cycle=none
+install new-c: accepted state=active
+diagnose a: none
+provider 1: a
+provider 3: new-c
+value 1: 10
+value 3: 31
+state tail: active
+failure a: none
+remove new-c: removed
+provider 1: none
+provider 3: none
+diagnose b: missing=[3:providers=[]] cycle=none
+state a: pending missing=[2]
+destroy main: ok

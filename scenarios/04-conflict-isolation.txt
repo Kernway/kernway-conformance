@@ -1,0 +1,29 @@
+# Duplicate IDs are rejected before activation. A different instance that
+# tries to provide the same service fails without disturbing the owner.
+# A second runtime has its own registry.
+define original requires=- promises=1 actions=provide(1,10);cleanup(10)
+define conflicting requires=- promises=1 actions=cleanup(20);provide(1,20)
+define observer requires=1 promises=2 actions=copy(2,1);cleanup(30)
+
+runtime main
+install one original
+install two conflicting
+state two
+value 1
+provider 1
+install one original
+state one
+runtime other
+state one
+value 1
+provider 1
+install observer observer
+install three original
+value 2
+provider 2
+select main
+value 2
+provider 1
+destroy
+select other
+destroy

@@ -1,0 +1,38 @@
+# A failed promise still appears as a declared candidate and keeps its service
+# detail. A successful replacement with an extra undeclared output restores
+# the waiting consumer.
+define consumer requires=2 promises=3 actions=provide(3,50)
+define bad requires=- promises=2,1 actions=cleanup(1);cleanup(2);provide(2,52)
+define ok requires=- promises=1 actions=provide(1,51);provide(2,53)
+
+runtime main
+install consumer consumer
+diagnose consumer
+install bad bad
+state bad
+failure bad
+diagnose bad
+value 2
+provider 2
+diagnose consumer
+remove bad
+install ok ok
+provider 1
+provider 2
+provider 3
+value 2
+value 3
+diagnose consumer
+state consumer
+failure ok
+runtime other
+failure consumer
+select main
+clear
+provider 1
+provider 2
+value 3
+clear
+destroy
+select other
+destroy
